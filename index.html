@@ -268,7 +268,20 @@ textarea{width:100%;min-height:90px;font-size:15px;font-family:inherit}
     chips('pLife', D.life, S.life); chips('pHouse', D.house, S.house); chips('pTheme', D.theme, S.theme);
     var sd = D.sido.map(function (n, i) { return [n, i]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
     $('sido').insertAdjacentHTML('beforeend', sd.map(function (p) { return '<option value="' + p[1] + '">' + esc(p[0]) + '</option>'; }).join('') + '<option value="all">전국 지자체 모두</option>');
-    run();
+    fromLink(); run();
+  }
+  /* 다른 도구에서 조건을 담아 열 때: #life=노년&house=장애인&theme=주거&sido=서울특별시&sgg=강남구 (목록에 있는 이름만 받는다) */
+  function fromLink() {
+    var p = new URLSearchParams(location.hash.slice(1));
+    [['life', 'pLife', D.life, S.life], ['house', 'pHouse', D.house, S.house], ['theme', 'pTheme', D.theme, S.theme]].forEach(function (a) {
+      (p.get(a[0]) || '').split(',').forEach(function (n) {
+        var i = a[2].indexOf(n); if (i < 0) return;
+        a[3][i] = 1; $(a[1]).querySelector('[data-i="' + i + '"]').setAttribute('aria-pressed', 'true');
+      });
+    });
+    var si = D.sido.indexOf(p.get('sido')); if (si < 0) return;
+    S.sido = String(si); $('sido').value = S.sido; fillSgg();
+    var g = p.get('sgg'); if (g && [].some.call($('sgg').options, function (o) { return o.value === g; })) { S.sgg = g; $('sgg').value = g; }
   }
   function chips(id, table, set) {
     $(id).innerHTML = table.map(function (n, i) { return '<button type="button" data-i="' + i + '" aria-pressed="false">' + esc(n) + '</button>'; }).join('');
